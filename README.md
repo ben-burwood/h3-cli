@@ -6,9 +6,9 @@ The H3 CLI can be used for fairly rudimentary [H3](https://h3geo.org/) usage.
 
 - [X] Resolution
 - [X] Str/Int Conversion
-- [ ] Parent Fetch
-  - [ ] Support GrandParents with `--levels` Flag
-- [ ] Children Fetch
+- [X] Parent Fetch
+  - [X] Support GrandParents with `--resolution` Flag
+- [X] Children Fetch
 
 ## Usage
 
@@ -18,4 +18,6 @@ The H3 CLI can be used for fairly rudimentary [H3](https://h3geo.org/) usage.
 
 - `resolution <CELL>` - Returns the resolution of a given H3 index.
 - `string <CELL>` - Returns the string representation of a given H3 index.
-- `int <CELL>` - Returns the int representation of a given H3 index.
+- `integer <CELL>` - Returns the int representation of a given H3 index.
+- `parent <CELL> --resolution <RESOLUTION>` - Returns the parent of a given H3 index.
+- `children <CELL>` - Returns the children of a given H3 index.

@@ -8,11 +8,27 @@ import h3
 class InvalidH3Cell(ValueError):
     """Raised when an invalid H3 Cell is provided"""
 
+    @staticmethod
+    def check(cell: str) -> None:
+        if not h3.is_valid_cell(cell):
+            raise InvalidH3Cell(cell)
+
+
+class InvalidResolution(ValueError):
+    """Raised when an invalid Resolution is provided"""
+
+    @staticmethod
+    def range_check(resolution: int) -> None:
+        if resolution < 0 or resolution > 15:
+            raise InvalidResolution(f"Provided Resolution {resolution} is invalid for H3")
+
 
 class Command(Enum):
     RESOLUTION = "resolution"
     STRING = "string"
     INTEGER = "integer"
+    PARENT = "parent"
+    CHILDREN = "children"
 
 
 PARSER = argparse.ArgumentParser(prog="H3 CLI", description="H3 CLI is a command-line interface for the Uber H3 Library")
@@ -26,6 +42,15 @@ string_parser.add_argument("cell", type=str, help="H3 Cell to get the String rep
 # Integer
 integer_parser = subparsers.add_parser(Command.INTEGER.value, help="Get the integer representation for a provided H3 Cell")
 integer_parser.add_argument("cell", type=str, help="H3 Cell to get the Integer representation for")
+# Parent
+parent_parser = subparsers.add_parser(Command.PARENT.value, help="Get the parent for a provided H3 Cell")
+parent_parser.add_argument("cell", type=str, help="H3 Cell to get the Parent for")
+parent_parser.add_argument("--resolution", type=int, required=False, help="Resolution of the parent")
+# Child
+child_parser = subparsers.add_parser(Command.CHILDREN.value, help="Get the children for a provided H3 Cell")
+child_parser.add_argument("cell", type=str, help="H3 Cell to get the Children for")
+child_parser.add_argument("--resolution", type=int, required=False, help="Resolution of the children")
+child_parser.add_argument("--python", action="store_true", help="Return the children as a Python List")
 
 
 def _interpret_h3_cell(cell: Any) -> str:
@@ -35,8 +60,7 @@ def _interpret_h3_cell(cell: Any) -> str:
         cell = h3.int_to_str(cell)
     except ValueError:
         pass
-    if not h3.is_valid_cell(cell):
-        raise InvalidH3Cell(cell)
+    InvalidH3Cell.check(cell)
     return cell
 
 
@@ -54,5 +78,30 @@ def cli() -> None:
         case Command.INTEGER.value:
             cell = _interpret_h3_cell(args.cell)
             print(h3.str_to_int(cell))
+        case Command.PARENT.value:
+            cell = _interpret_h3_cell(args.cell)
+            cell_resolution = h3.get_resolution(cell)
+
+            target_resolution = args.resolution or (cell_resolution - 1)
+            InvalidResolution.range_check(target_resolution)
+            if target_resolution >= cell_resolution:
+                raise InvalidResolution(f"Provided Resolution ({target_resolution}) is GTE than the Cell Resolution ({cell_resolution})")
+
+            parent = h3.cell_to_parent(cell, target_resolution)
+            print(parent)
+        case Command.CHILDREN.value:
+            cell = _interpret_h3_cell(args.cell)
+            cell_resolution = h3.get_resolution(cell)
+
+            target_resolution = args.resolution or (cell_resolution + 1)
+            InvalidResolution.range_check(target_resolution)
+            if target_resolution <= cell_resolution:
+                raise InvalidResolution(f"Provided Resolution ({target_resolution}) is LTE than the Cell Resolution ({cell_resolution})")
+
+            children = h3.cell_to_children(cell, target_resolution)
+            if args.python:
+                print(children)
+            else:
+                print(", ".join(children))
         case _:
             PARSER.print_help()
