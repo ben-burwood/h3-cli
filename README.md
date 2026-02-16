@@ -9,6 +9,7 @@ The H3 CLI can be used for fairly rudimentary [H3](https://h3geo.org/) usage.
 - [X] Parent Fetch
   - [X] Support GrandParents with `--resolution` Flag
 - [X] Children Fetch
+- [X] Lat/Lon Conversion
 
 ## Usage
 
@@ -21,3 +22,5 @@ The H3 CLI can be used for fairly rudimentary [H3](https://h3geo.org/) usage.
 - `integer <CELL>` - Returns the int representation of a given H3 index.
 - `parent <CELL> --resolution <RESOLUTION>` - Returns the parent of a given H3 index.
 - `children <CELL>` - Returns the children of a given H3 index.
+- `latlon <CELL>` - Returns the latitude and longitude of a given H3 index.
+- `latlon --latitude <LATITUDE> --longitude <LONGITUDE> --resolution <RESOLUTION>` - Returns the H3 cell for a given latitude, longitude, and resolution.

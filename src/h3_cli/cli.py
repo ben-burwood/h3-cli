@@ -29,6 +29,7 @@ class Command(Enum):
     INTEGER = "integer"
     PARENT = "parent"
     CHILDREN = "children"
+    LATLON = "latlon"
 
 
 PARSER = argparse.ArgumentParser(prog="H3 CLI", description="H3 CLI is a command-line interface for the Uber H3 Library")
@@ -51,6 +52,12 @@ child_parser = subparsers.add_parser(Command.CHILDREN.value, help="Get the child
 child_parser.add_argument("cell", type=str, help="H3 Cell to get the Children for")
 child_parser.add_argument("--resolution", type=int, required=False, help="Resolution of the children")
 child_parser.add_argument("--python", action="store_true", help="Return the children as a Python List")
+# Latitude/Longitude
+latlon_parser = subparsers.add_parser(Command.LATLON.value, help="Convert H3 Cell to Latitude/Longitude")
+latlon_parser.add_argument("cell", type=str, nargs="?", help="H3 Cell to get the Latitude/Longitude for")
+latlon_parser.add_argument("--latitude", type=float, required=False, help="Latitude to get the H3 Cell for")
+latlon_parser.add_argument("--longitude", type=float, required=False, help="Longitude to get the H3 Cell for")
+latlon_parser.add_argument("--resolution", type=int, required=False, help="Resolution of the H3 Cell")
 
 
 def _interpret_h3_cell(cell: Any) -> str:
@@ -67,18 +74,25 @@ def _interpret_h3_cell(cell: Any) -> str:
 def cli() -> None:
     args = PARSER.parse_args()
 
-    match args.command:
-        case Command.RESOLUTION.value:
+    try:
+        command = Command(args.command)
+    except KeyError:
+        print(f"Invalid command: {args.command}")
+        PARSER.print_help()
+        return
+
+    match command:
+        case Command.RESOLUTION:
             cell = _interpret_h3_cell(args.cell)
             resolution = h3.get_resolution(cell)
             print(f"Resolution of {cell} : {resolution}")
-        case Command.STRING.value:
+        case Command.STRING:
             cell = _interpret_h3_cell(args.cell)
             print(cell)
-        case Command.INTEGER.value:
+        case Command.INTEGER:
             cell = _interpret_h3_cell(args.cell)
             print(h3.str_to_int(cell))
-        case Command.PARENT.value:
+        case Command.PARENT:
             cell = _interpret_h3_cell(args.cell)
             cell_resolution = h3.get_resolution(cell)
 
@@ -89,7 +103,7 @@ def cli() -> None:
 
             parent = h3.cell_to_parent(cell, target_resolution)
             print(parent)
-        case Command.CHILDREN.value:
+        case Command.CHILDREN:
             cell = _interpret_h3_cell(args.cell)
             cell_resolution = h3.get_resolution(cell)
 
@@ -103,5 +117,14 @@ def cli() -> None:
                 print(children)
             else:
                 print(", ".join(children))
-        case _:
-            PARSER.print_help()
+        case Command.LATLON:
+            if args.cell:
+                cell = _interpret_h3_cell(args.cell)
+                print(h3.cell_to_latlng(cell))
+            else:
+                if not args.resolution:
+                    raise ValueError("Resolution is required")
+                if not args.latitude or not args.longitude:
+                    raise ValueError("Latitude and Longitude are required")
+
+                print(h3.latlng_to_cell(args.latitude, args.longitude, args.resolution))
