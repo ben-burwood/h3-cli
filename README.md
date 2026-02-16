@@ -4,7 +4,7 @@ The H3 CLI can be used for fairly rudimentary [H3](https://h3geo.org/) usage.
 
 ## Features
 
-- [ ] Resolution
+- [X] Resolution
 - [ ] Str/Int Conversion
 - [ ] Parent Fetch
   - [ ] Support GrandParents with `--levels` Flag

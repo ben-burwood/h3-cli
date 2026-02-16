@@ -13,7 +13,7 @@ requires = ["uv_build"]
 build-backend = "uv_build"
 
 [project.scripts]
-polars = "h3_cli.cli:cli"
+h3 = "h3_cli.cli:cli"
 
 [tool.ruff]
 line-length = 150
