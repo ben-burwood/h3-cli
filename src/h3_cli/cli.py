@@ -11,6 +11,8 @@ class InvalidH3Cell(ValueError):
 
 class Command(Enum):
     RESOLUTION = "resolution"
+    STRING = "string"
+    INTEGER = "integer"
 
 
 PARSER = argparse.ArgumentParser(prog="H3 CLI", description="H3 CLI is a command-line interface for the Uber H3 Library")
@@ -18,6 +20,12 @@ subparsers = PARSER.add_subparsers(dest="command", help="Available Commands")
 # Resolution
 resolution_parser = subparsers.add_parser(Command.RESOLUTION.value, help="Get the resolution for a provided H3 Cell")
 resolution_parser.add_argument("cell", type=str, help="H3 Cell to get the Resolution for")
+# String
+string_parser = subparsers.add_parser(Command.STRING.value, help="Get the string representation for a provided H3 Cell")
+string_parser.add_argument("cell", type=str, help="H3 Cell to get the String representation for")
+# Integer
+integer_parser = subparsers.add_parser(Command.INTEGER.value, help="Get the integer representation for a provided H3 Cell")
+integer_parser.add_argument("cell", type=str, help="H3 Cell to get the Integer representation for")
 
 
 def _interpret_h3_cell(cell: Any) -> str:
@@ -40,5 +48,11 @@ def cli() -> None:
             cell = _interpret_h3_cell(args.cell)
             resolution = h3.get_resolution(cell)
             print(f"Resolution of {cell} : {resolution}")
+        case Command.STRING.value:
+            cell = _interpret_h3_cell(args.cell)
+            print(cell)
+        case Command.INTEGER.value:
+            cell = _interpret_h3_cell(args.cell)
+            print(h3.str_to_int(cell))
         case _:
             PARSER.print_help()
