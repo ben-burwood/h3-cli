@@ -12,6 +12,8 @@ The H3 CLI can be used for fairly rudimentary [H3](https://h3geo.org/) usage.
 - [X] Children Fetch
 - [X] Neighbours Check
 - [X] Area Calculation
+- [X] Distance Calculation
+- [X] Path Calculation
 
 ## Usage
 
@@ -28,3 +30,5 @@ The H3 CLI can be used for fairly rudimentary [H3](https://h3geo.org/) usage.
 - `children <CELL>` - Returns the children of a given H3 index.
 - `neighbours <CELL> <CELL>` - Returns whether the given Cells are Neighbours. 
 - `area <CELL>` - Returns the area of a provided H3 Cell in square meters.
+- `distance <CELL> <CELL>` - Returns the grid distance (hops required) between two H3 Cells.
+- `path <CELL> <CELL>` - Returns the path between two H3 Cells.

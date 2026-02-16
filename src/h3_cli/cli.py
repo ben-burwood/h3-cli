@@ -32,6 +32,8 @@ class Command(Enum):
     CHILDREN = "children"
     NEIGHBOURS = "neighbours"
     AREA = "area"
+    DISTANCE = "distance"
+    PATH = "path"
 
 
 PARSER = argparse.ArgumentParser(prog="H3 CLI", description="H3 CLI is a command-line interface for the Uber H3 Library")
@@ -68,6 +70,14 @@ neighbour_parser.add_argument("cell2", type=str, help="H3 Cell 2")
 area_parser = subparsers.add_parser(Command.AREA.value, help="Get the area of a provided H3 Cell in square meters")
 area_parser.add_argument("cell", type=str, help="H3 Cell to get the area for")
 area_parser.add_argument("--km", action="store_true", help="Return the area in square kilometers")
+# Distance
+distance_parser = subparsers.add_parser(Command.DISTANCE.value, help="Get the grid distance between 2 H3 Cells")
+distance_parser.add_argument("cell1", type=str, help="H3 Cell 1")
+distance_parser.add_argument("cell2", type=str, help="H3 Cell 2")
+# Path
+path_parser = subparsers.add_parser(Command.PATH.value, help="Get the path between 2 H3 Cells")
+path_parser.add_argument("cell1", type=str, help="H3 Cell 1")
+path_parser.add_argument("cell2", type=str, help="H3 Cell 2")
 
 
 def _interpret_h3_cell(cell: Any) -> str:
@@ -148,3 +158,11 @@ def cli() -> None:
                 print(f"{h3.cell_area(cell, unit='km^2')} km^2")
             else:
                 print(f"{h3.cell_area(cell, unit='m^2')} m^2")
+        case Command.DISTANCE:
+            cell1 = _interpret_h3_cell(args.cell1)
+            cell2 = _interpret_h3_cell(args.cell2)
+            print(h3.grid_distance(cell1, cell2))
+        case Command.PATH:
+            cell1 = _interpret_h3_cell(args.cell1)
+            cell2 = _interpret_h3_cell(args.cell2)
+            print(h3.grid_path_cells(cell1, cell2))
