@@ -10,6 +10,7 @@ The H3 CLI can be used for fairly rudimentary [H3](https://h3geo.org/) usage.
   - [X] Support GrandParents with `--resolution` Flag
 - [X] Children Fetch
 - [X] Lat/Lon Conversion
+- [X] Area Calculation
 
 ## Usage
 
@@ -24,3 +25,4 @@ The H3 CLI can be used for fairly rudimentary [H3](https://h3geo.org/) usage.
 - `children <CELL>` - Returns the children of a given H3 index.
 - `latlon <CELL>` - Returns the latitude and longitude of a given H3 index.
 - `latlon --latitude <LATITUDE> --longitude <LONGITUDE> --resolution <RESOLUTION>` - Returns the H3 cell for a given latitude, longitude, and resolution.
+- `area <CELL>` - Returns the area of a provided H3 Cell in square meters.
