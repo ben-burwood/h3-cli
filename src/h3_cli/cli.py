@@ -27,9 +27,10 @@ class Command(Enum):
     RESOLUTION = "resolution"
     STRING = "string"
     INTEGER = "integer"
+    LATLON = "latlon"
     PARENT = "parent"
     CHILDREN = "children"
-    LATLON = "latlon"
+    NEIGHBOURS = "neighbours"
     AREA = "area"
 
 
@@ -44,6 +45,12 @@ string_parser.add_argument("cell", type=str, help="H3 Cell to get the String rep
 # Integer
 integer_parser = subparsers.add_parser(Command.INTEGER.value, help="Get the integer representation for a provided H3 Cell")
 integer_parser.add_argument("cell", type=str, help="H3 Cell to get the Integer representation for")
+# Latitude/Longitude
+latlon_parser = subparsers.add_parser(Command.LATLON.value, help="Convert H3 Cell to Latitude/Longitude")
+latlon_parser.add_argument("cell", type=str, nargs="?", help="H3 Cell to get the Latitude/Longitude for")
+latlon_parser.add_argument("--latitude", type=float, required=False, help="Latitude to get the H3 Cell for")
+latlon_parser.add_argument("--longitude", type=float, required=False, help="Longitude to get the H3 Cell for")
+latlon_parser.add_argument("--resolution", type=int, required=False, help="Resolution of the H3 Cell")
 # Parent
 parent_parser = subparsers.add_parser(Command.PARENT.value, help="Get the parent for a provided H3 Cell")
 parent_parser.add_argument("cell", type=str, help="H3 Cell to get the Parent for")
@@ -53,12 +60,10 @@ child_parser = subparsers.add_parser(Command.CHILDREN.value, help="Get the child
 child_parser.add_argument("cell", type=str, help="H3 Cell to get the Children for")
 child_parser.add_argument("--resolution", type=int, required=False, help="Resolution of the children")
 child_parser.add_argument("--python", action="store_true", help="Return the children as a Python List")
-# Latitude/Longitude
-latlon_parser = subparsers.add_parser(Command.LATLON.value, help="Convert H3 Cell to Latitude/Longitude")
-latlon_parser.add_argument("cell", type=str, nargs="?", help="H3 Cell to get the Latitude/Longitude for")
-latlon_parser.add_argument("--latitude", type=float, required=False, help="Latitude to get the H3 Cell for")
-latlon_parser.add_argument("--longitude", type=float, required=False, help="Longitude to get the H3 Cell for")
-latlon_parser.add_argument("--resolution", type=int, required=False, help="Resolution of the H3 Cell")
+# Neighbour
+neighbour_parser = subparsers.add_parser(Command.NEIGHBOURS.value, help="Return whether the 2 H3 Cells are neighbours")
+neighbour_parser.add_argument("cell1", type=str, help="H3 Cell 1")
+neighbour_parser.add_argument("cell2", type=str, help="H3 Cell 2")
 # Area
 area_parser = subparsers.add_parser(Command.AREA.value, help="Get the area of a provided H3 Cell in square meters")
 area_parser.add_argument("cell", type=str, help="H3 Cell to get the area for")
@@ -97,6 +102,17 @@ def cli() -> None:
         case Command.INTEGER:
             cell = _interpret_h3_cell(args.cell)
             print(h3.str_to_int(cell))
+        case Command.LATLON:
+            if args.cell:
+                cell = _interpret_h3_cell(args.cell)
+                print(h3.cell_to_latlng(cell))
+            else:
+                if not args.resolution:
+                    raise ValueError("Resolution is required")
+                if not args.latitude or not args.longitude:
+                    raise ValueError("Latitude and Longitude are required")
+
+                print(h3.latlng_to_cell(args.latitude, args.longitude, args.resolution))
         case Command.PARENT:
             cell = _interpret_h3_cell(args.cell)
             cell_resolution = h3.get_resolution(cell)
@@ -122,17 +138,10 @@ def cli() -> None:
                 print(children)
             else:
                 print(", ".join(children))
-        case Command.LATLON:
-            if args.cell:
-                cell = _interpret_h3_cell(args.cell)
-                print(h3.cell_to_latlng(cell))
-            else:
-                if not args.resolution:
-                    raise ValueError("Resolution is required")
-                if not args.latitude or not args.longitude:
-                    raise ValueError("Latitude and Longitude are required")
-
-                print(h3.latlng_to_cell(args.latitude, args.longitude, args.resolution))
+        case Command.NEIGHBOURS:
+            cell1 = _interpret_h3_cell(args.cell1)
+            cell2 = _interpret_h3_cell(args.cell2)
+            print(h3.are_neighbor_cells(cell1, cell2))
         case Command.AREA:
             cell = _interpret_h3_cell(args.cell)
             if args.km:

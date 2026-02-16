@@ -6,10 +6,11 @@ The H3 CLI can be used for fairly rudimentary [H3](https://h3geo.org/) usage.
 
 - [X] Resolution
 - [X] Str/Int Conversion
+- [X] Lat/Lon Conversion
 - [X] Parent Fetch
   - [X] Support GrandParents with `--resolution` Flag
 - [X] Children Fetch
-- [X] Lat/Lon Conversion
+- [X] Neighbours Check
 - [X] Area Calculation
 
 ## Usage
@@ -21,8 +22,9 @@ The H3 CLI can be used for fairly rudimentary [H3](https://h3geo.org/) usage.
 - `resolution <CELL>` - Returns the resolution of a given H3 index.
 - `string <CELL>` - Returns the string representation of a given H3 index.
 - `integer <CELL>` - Returns the int representation of a given H3 index.
-- `parent <CELL> --resolution <RESOLUTION>` - Returns the parent of a given H3 index.
-- `children <CELL>` - Returns the children of a given H3 index.
 - `latlon <CELL>` - Returns the latitude and longitude of a given H3 index.
 - `latlon --latitude <LATITUDE> --longitude <LONGITUDE> --resolution <RESOLUTION>` - Returns the H3 cell for a given latitude, longitude, and resolution.
+- `parent <CELL> --resolution <RESOLUTION>` - Returns the parent of a given H3 index.
+- `children <CELL>` - Returns the children of a given H3 index.
+- `neighbours <CELL> <CELL>` - Returns whether the given Cells are Neighbours. 
 - `area <CELL>` - Returns the area of a provided H3 Cell in square meters.
