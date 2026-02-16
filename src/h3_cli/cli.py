@@ -3,6 +3,7 @@ from enum import Enum
 from typing import Any
 
 import h3
+from h3._cy import grid_disk
 
 
 class InvalidH3Cell(ValueError):
@@ -34,6 +35,7 @@ class Command(Enum):
     AREA = "area"
     DISTANCE = "distance"
     PATH = "path"
+    GRID = "grid"
 
 
 PARSER = argparse.ArgumentParser(prog="H3 CLI", description="H3 CLI is a command-line interface for the Uber H3 Library")
@@ -78,6 +80,11 @@ distance_parser.add_argument("cell2", type=str, help="H3 Cell 2")
 path_parser = subparsers.add_parser(Command.PATH.value, help="Get the path between 2 H3 Cells")
 path_parser.add_argument("cell1", type=str, help="H3 Cell 1")
 path_parser.add_argument("cell2", type=str, help="H3 Cell 2")
+# Grid
+grid_parser = subparsers.add_parser(Command.GRID.value, help="Get the grid ring/disk for a provided H3 Cell")
+grid_parser.add_argument("cell", type=str, help="H3 Cell to get the grid for")
+grid_parser.add_argument("--disk", action="store_true", help="Return the 'filled-in disk' of cells")
+grid_parser.add_argument("--k", type=int, default=1, help="Radius of the disk in grid distance (i.e. number of rings)")
 
 
 def _interpret_h3_cell(cell: Any) -> str:
@@ -166,3 +173,12 @@ def cli() -> None:
             cell1 = _interpret_h3_cell(args.cell1)
             cell2 = _interpret_h3_cell(args.cell2)
             print(h3.grid_path_cells(cell1, cell2))
+        case Command.GRID:
+            cell = _interpret_h3_cell(args.cell)
+            k = args.k
+            if k < 0:
+                raise ValueError("K must be a positive integer")
+            if args.disk:
+                print(h3.grid_disk(cell, k))
+            else:
+                print(h3.grid_ring(cell, k))
