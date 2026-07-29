@@ -1,9 +1,9 @@
 import argparse
+import sys
 from enum import Enum
 from typing import Any
 
 import h3
-from h3._cy import grid_disk
 
 
 class InvalidH3Cell(ValueError):
@@ -25,6 +25,7 @@ class InvalidResolution(ValueError):
 
 
 class Command(Enum):
+    INFO = "info"
     RESOLUTION = "resolution"
     STRING = "string"
     INTEGER = "integer"
@@ -40,6 +41,9 @@ class Command(Enum):
 
 PARSER = argparse.ArgumentParser(prog="H3 CLI", description="H3 CLI is a command-line interface for the Uber H3 Library")
 subparsers = PARSER.add_subparsers(dest="command", help="Available Commands")
+# Info
+info_parser = subparsers.add_parser(Command.INFO.value, help="Print an info block for a provided H3 Cell")
+info_parser.add_argument("cell", type=str, help="H3 Cell to print info for")
 # Resolution
 resolution_parser = subparsers.add_parser(Command.RESOLUTION.value, help="Get the resolution for a provided H3 Cell")
 resolution_parser.add_argument("cell", type=str, help="H3 Cell to get the Resolution for")
@@ -98,8 +102,30 @@ def _interpret_h3_cell(cell: Any) -> str:
     return cell
 
 
+def _print_info(cell: str) -> None:
+    """Print a simple info block for the provided H3 Cell"""
+    latitude, longitude = h3.cell_to_latlng(cell)
+    lines = [
+        f"Hex         : {cell}",
+        f"Integer     : {h3.str_to_int(cell)}",
+        f"Resolution  : {h3.get_resolution(cell)}",
+        f"Base Cell   : {h3.get_base_cell_number(cell)}",
+        f"Pentagon    : {h3.is_pentagon(cell)}",
+        f"Center      : {latitude}, {longitude}",
+        f"Area (km^2) : {h3.cell_area(cell, unit='km^2')}",
+    ]
+    print("\n".join(lines))
+
+
 def cli() -> None:
-    args = PARSER.parse_args()
+    # Allow `h3 <CELL>` as a shorthand for `h3 info <CELL>` when the first
+    # argument is not a known subcommand or an option flag.
+    argv = sys.argv[1:]
+    commands = {c.value for c in Command}
+    if argv and argv[0] not in commands and not argv[0].startswith("-"):
+        argv = [Command.INFO.value, *argv]
+
+    args = PARSER.parse_args(argv)
 
     try:
         command = Command(args.command)
@@ -109,6 +135,9 @@ def cli() -> None:
         return
 
     match command:
+        case Command.INFO:
+            cell = _interpret_h3_cell(args.cell)
+            _print_info(cell)
         case Command.RESOLUTION:
             cell = _interpret_h3_cell(args.cell)
             resolution = h3.get_resolution(cell)

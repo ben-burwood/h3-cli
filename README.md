@@ -16,6 +16,10 @@ The H3 CLI can be used for fairly rudimentary [H3](https://h3geo.org/) usage.
 - [X] Path Calculation
 - [X] Grid Ring/Disk
 
+## Installation
+
+Use `uv tool` for easy installation : `uv tool install git+https://github.com/ben-burwood/h3-cli` 
+
 ## Usage
 
 `h3-cli`
