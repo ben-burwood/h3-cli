@@ -2,20 +2,6 @@
 
 The H3 CLI can be used for fairly rudimentary [H3](https://h3geo.org/) usage.
 
-## Features
-
-- [X] Resolution
-- [X] Str/Int Conversion
-- [X] Lat/Lon Conversion
-- [X] Parent Fetch
-  - [X] Support GrandParents with `--resolution` Flag
-- [X] Children Fetch
-- [X] Neighbours Check
-- [X] Area Calculation
-- [X] Distance Calculation
-- [X] Path Calculation
-- [X] Grid Ring/Disk
-
 ## Installation
 
 Use `uv tool` for easy installation : `uv tool install git+https://github.com/ben-burwood/h3-cli` 
